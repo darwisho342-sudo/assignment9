@@ -211,3 +211,11 @@ Keep-Alive: timeout=5
 ### 1. Parameters
 
 The ID identifies one book, so it belongs in the resource path. Genre and sort change the selection or order of a collection. Putting the ID in the query would make the resource path less direct.
+
+### 2. Body parsing
+
+I moved the JSON parser below the book routes in a temporary copy. The POST received no parsed body and returned 400 with the message to send a JSON object. Restoring the parser before the routes made the same request return 201.
+
+### 3. One response
+
+I removed the return from an early 404 in a temporary copy of the book handler. The client received the 404, and the server logged `ERR_HTTP_HEADERS_SENT` when the handler tried to send another response. Returning immediately prevents the handler from continuing.
