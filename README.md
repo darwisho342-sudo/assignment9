@@ -47,3 +47,161 @@ Open http://localhost:5173. The API defaults to http://localhost:3000. The serve
 | GET | /api/stats | Current statistics |
 
 List options are `genre`, `read`, `q`, `sort`, `order`, `limit` and `page`. The optional `/api/crash` route deliberately throws an asynchronous error to demonstrate the error handler. It returns a generic 500 response.
+
+## HTTP testing evidence
+
+Captured against the running server on port 51284. The created book was replaced, patched and deleted during this run.
+
+```text
+$ curl --include --max-time 5 -X GET http://localhost:51284/api/stats
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 111
+ETag: W/"6f-VVtjNcvBueRtmEPFQyB+SgkWD60"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"total":6,"read":3,"unread":3,"averageRating":4.5,"byGenre":{"science":2,"fantasy":1,"fiction":2,"history":1}}
+
+$ curl --include --max-time 5 -X GET 'http://localhost:51284/api/books?genre=fiction&sort=title'
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 232
+ETag: W/"e8-0vOBfGlt245Y2bmIcaH/RFBXF9Y"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":4,"title":"Frankenstein","author":"Mary Shelley","year":1818,"genre":"fiction","read":true,"rating":null},{"id":3,"title":"Pride and Prejudice","author":"Jane Austen","year":1813,"genre":"fiction","read":false,"rating":null}]
+
+$ curl --include --max-time 5 -X GET http://localhost:51284/api/books/1
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 101
+ETag: W/"65-imtguC0biqtv8FVKP54vGf/dVoY"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":1,"title":"Dune","author":"Frank Herbert","year":1965,"genre":"science","read":true,"rating":5}
+
+$ curl --include --max-time 5 -X POST -H 'Content-Type: application/json' --data-raw '{"title":"The Left Hand of Darkness","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":4}' http://localhost:51284/api/books
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Location: /api/books/7
+Content-Type: application/json; charset=utf-8
+Content-Length: 126
+ETag: W/"7e-G3zpjfeZYqFC4PRgUY6nrkinttE"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":7,"title":"The Left Hand of Darkness","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":4}
+
+$ curl --include --max-time 5 -X POST -H 'Content-Type: application/json' --data-raw '{"title":""}' http://localhost:51284/api/books
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+ETag: W/"48-sE6rqcEAhs6W5glI7Wu43voywLU"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"title must be a string of 1 to 100 characters after trimming"}
+
+$ curl --include --max-time 5 -X GET 'http://localhost:51284/api/books?genre=fiction&genre=history'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 32
+ETag: W/"20-dxgBufFyOGtR1C9AwnQjHgeAmvs"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Send genre only once"}
+
+$ curl --include --max-time 5 -X GET http://localhost:51284/api/books/99999
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 36
+ETag: W/"24-zraPAv3NSpTtIyOIkwN9QkwMm6A"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Book 99999 was not found"}
+
+$ curl --include --max-time 5 -X POST -H 'Content-Type: application/json' --data-raw '{"title":"The Left Hand of Darkness","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":4}' http://localhost:51284/api/books
+HTTP/1.1 409 Conflict
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+ETag: W/"3c-YJy0XpDp5agPe/8cl8QkvyagI8A"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"A book with this title and author already exists"}
+
+$ curl --include --max-time 5 -X PUT -H 'Content-Type: application/json' --data-raw '{"title":"The Left Hand of Darkness Revised","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":4}' http://localhost:51284/api/books/7
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 134
+ETag: W/"86-4t2VySMtbkKGNKD3vVnzj02XwDY"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":7,"title":"The Left Hand of Darkness Revised","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":4}
+
+$ curl --include --max-time 5 -X PATCH -H 'Content-Type: application/json' --data-raw '{"rating":5}' http://localhost:51284/api/books/7
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 134
+ETag: W/"86-zZyucdrdWCqTbrHkGv4nXFZ9wD4"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":7,"title":"The Left Hand of Darkness Revised","author":"Ursula K. Le Guin","year":1969,"genre":"science","read":true,"rating":5}
+
+$ curl --include --max-time 5 -X GET http://localhost:51284/api/stats
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 125
+ETag: W/"7d-KtrdWKUje7jklECC913wpxuPhm4"
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"total":7,"read":4,"unread":3,"averageRating":4.666666666666667,"byGenre":{"science":3,"fantasy":1,"fiction":2,"history":1}}
+
+$ curl --include --max-time 5 -X DELETE http://localhost:51284/api/books/7
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Sun, 20 Dec 2026 18:53:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+$ curl --include --max-time 5 -X DELETE http://localhost:51284/api/books/7
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 32
+ETag: W/"20-kBQyBDWT45qiqEwH3hzDk9NxRA4"
+Date: Sun, 20 Dec 2026 18:53:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Book 7 was not found"}
+```
