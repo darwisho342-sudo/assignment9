@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import * as store from './booksStore.js'
 import { filterBooks } from './bookQuery.js'
-import { positiveInteger } from './validation.js'
+import { positiveInteger } from './validate.js'
 
 export const booksRoutes = Router()
 

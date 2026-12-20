@@ -1,5 +1,5 @@
 import { seedBooks } from './seedBooks.js'
-import { bookFields, fail, validateBook } from './validation.js'
+import { bookFields, fail, validateBook } from './validate.js'
 
 let books = seedBooks
 let nextId = Math.max(...books.map(book => book.id)) + 1

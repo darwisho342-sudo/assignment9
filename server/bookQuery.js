@@ -1,4 +1,4 @@
-import { fail, genres, positiveInteger } from './validation.js'
+import { fail, genres, positiveInteger } from './validate.js'
 
 export function filterBooks(books, query) {
   for (const [key, value] of Object.entries(query)) {

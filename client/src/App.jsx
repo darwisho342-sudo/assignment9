@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { addBook, changeBook, getStats, listBooks, removeBook, replaceBook } from './api/books.js'
-import BookForm from './BookForm.jsx'
-import BookList from './BookList.jsx'
-import Filters from './Filters.jsx'
-import Stats from './Stats.jsx'
+import BookForm from './components/BookForm.jsx'
+import BookList from './components/BookList.jsx'
+import Filters from './components/Filters.jsx'
+import Stats from './components/Stats.jsx'
 
 export default function App() {
   const [filters, setFilters] = useState({ q: '', genre: '', read: '', sort: '', order: 'asc', page: 1 })
