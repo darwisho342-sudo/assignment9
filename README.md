@@ -231,3 +231,19 @@ A client can send requests without using the form, and form checks can be bypass
 ### 7. State
 
 I created a book, restarted the server and checked the statistics. The total returned to six and the added book was gone. Persistent storage would be needed to retain changes across restarts.
+
+### 5. CORS evidence
+
+The wrong-origin browser experiment and Network preflight capture were not performed. The existing origin configuration was preserved during the project reorganization.
+
+## Self-study notes
+
+- [URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) encodes query values when building the list request.
+- [localeCompare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare) compares text for alphabetical sorting.
+- [Vite environment variables](https://vite.dev/guide/env-and-mode) expose values prefixed with `VITE_` through `import.meta.env`. The API module reads the base URL there.
+- [Express responses](https://expressjs.com/en/5x/api/) support ending a response without a body. The delete handler sends 204 with `end()`.
+- [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) cancels an earlier list request during effect cleanup. The client ignores aborted results.
+
+## Challenges
+
+The original files were nested in repeated server and client folders. Restoring their locations required updating imports and startup scripts. I checked the client build and exercised the API after moving them.
