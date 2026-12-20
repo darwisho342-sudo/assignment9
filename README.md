@@ -219,3 +219,15 @@ I moved the JSON parser below the book routes in a temporary copy. The POST rece
 ### 3. One response
 
 I removed the return from an early 404 in a temporary copy of the book handler. The client received the 404, and the server logged `ERR_HTTP_HEADERS_SENT` when the handler tried to send another response. Returning immediately prevents the handler from continuing.
+
+### 4. PUT and PATCH
+
+PATCH is useful for changing only a book’s rating. PUT replaces the book when the user submits the complete edited form. Both operations validate the resulting book.
+
+### 6. Validation
+
+A client can send requests without using the form, and form checks can be bypassed. The server validates each change so the stored books follow the same rules regardless of the caller.
+
+### 7. State
+
+I created a book, restarted the server and checked the statistics. The total returned to six and the added book was gone. Persistent storage would be needed to retain changes across restarts.
