@@ -205,3 +205,9 @@ Keep-Alive: timeout=5
 
 {"error":"Book 7 was not found"}
 ```
+
+## Reasoning questions
+
+### 1. Parameters
+
+The ID identifies one book, so it belongs in the resource path. Genre and sort change the selection or order of a collection. Putting the ID in the query would make the resource path less direct.
